@@ -77,6 +77,19 @@
         "wind_direction": 38,
         "wind_direction_cardinal": "NE",
         "wind_gust": 2.5
+      },
+      {
+        "conditions": "Clear",
+        "icon": "clear-night",
+        "local_day": 28,
+        "local_hour": 21,
+        "precip": 0.0,
+        "precip_type": "rain",
+        "time": 1703804400,
+        "wind_avg": 1.0,
+        "wind_direction": 35,
+        "wind_direction_cardinal": "NE",
+        "wind_gust": 2.0
       }
     ]
   },

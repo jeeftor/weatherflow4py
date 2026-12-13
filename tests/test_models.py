@@ -442,7 +442,7 @@ def test_convert_json_to_weather_data6(rest_betterforecast_6):
 
 
 def test_hourly_forecast_missing_optional_fields(rest_betterforecast_missing_fields):
-    """Test that hourly forecasts with missing sea_level_pressure or precip_probability parse without error."""
+    """Test that hourly forecasts with missing optional fields parse without error."""
     try:
         weather_data = WeatherDataForecastREST.from_dict(
             rest_betterforecast_missing_fields
@@ -451,24 +451,37 @@ def test_hourly_forecast_missing_optional_fields(rest_betterforecast_missing_fie
         pytest.fail(f"Failed to parse forecast with missing optional fields: {e}")
 
     hourly = weather_data.forecast.hourly
-    assert len(hourly) == 3
+    assert len(hourly) == 4
 
-    # First entry has both fields present
+    # First entry has all fields present
     assert hourly[0].sea_level_pressure == 1022.1
     assert hourly[0].precip_probability == 5
+    assert hourly[0].air_temperature == 4.0
+    assert hourly[0].relative_humidity == 27
 
-    # Second entry is missing both sea_level_pressure and precip_probability
+    # Second entry is missing sea_level_pressure and precip_probability
     assert hourly[1].sea_level_pressure is None
     assert hourly[1].precip_probability is None
+    assert hourly[1].air_temperature == 3.0
+    assert hourly[1].relative_humidity == 28
 
     # Third entry is missing only sea_level_pressure
     assert hourly[2].sea_level_pressure is None
     assert hourly[2].precip_probability == 0
 
+    # Fourth entry is missing air_temperature, relative_humidity,
+    # sea_level_pressure, and precip_probability (#143, #128)
+    assert hourly[3].air_temperature is None
+    assert hourly[3].relative_humidity is None
+    assert hourly[3].sea_level_pressure is None
+    assert hourly[3].precip_probability is None
+
     # ha_forecast should work even with None values
     forecasts = [h.ha_forecast for h in hourly]
     assert forecasts[1]["native_pressure"] is None
     assert forecasts[1]["precipitation_probability"] is None
+    assert forecasts[3]["native_temperature"] is None
+    assert forecasts[3]["humidity"] is None
 
 
 def test_convert_weather_data_ha_forecast(rest_betterforecast_1):
