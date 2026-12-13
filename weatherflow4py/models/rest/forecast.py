@@ -275,8 +275,6 @@ class ForecastDaily:
 @dataclass_json
 @dataclass(frozen=True, eq=True)
 class ForecastHourly:
-    air_temperature: float
-
     local_day: int
     local_hour: int
     precip: float
@@ -284,13 +282,14 @@ class ForecastHourly:
     precip_type: PrecipType = field(
         metadata=config(encoder=PrecipType._encoder, decoder=PrecipType._decoder)
     )
-    relative_humidity: int
     time: int
     wind_avg: float
     wind_direction_cardinal: WindDirection
     wind_direction: float
     wind_gust: float
 
+    air_temperature: float | None = None
+    relative_humidity: int | None = None
     conditions: Condition | None = None
     icon: Icon | None = None
     feels_like: float | None = None
