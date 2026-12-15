@@ -184,23 +184,20 @@ class VisibilityUnit(Enum):
 @dataclass_json()
 @dataclass(frozen=True, eq=True)
 class CurrentConditions:
-    conditions: Condition
-
-    feels_like: float
-    icon: Icon  # Added missing field
-    is_precip_local_day_rain_check: bool
-
-    relative_humidity: int
-    sea_level_pressure: float
-
-    wind_avg: float
-    wind_direction: float
-    wind_direction_cardinal: WindDirection
-    wind_gust: float
-
+    # All measurement fields are optional — the API may omit any of them.
     time: int = int(time.time())
     air_temperature: float | None = None
+    conditions: Condition | None = None
+    feels_like: float | None = None
+    icon: Icon | None = None
+    is_precip_local_day_rain_check: bool | None = None
+    relative_humidity: int | None = None
+    sea_level_pressure: float | None = None
     uv: int | None = None
+    wind_avg: float | None = None
+    wind_direction: float | None = None
+    wind_direction_cardinal: WindDirection | None = None
+    wind_gust: float | None = None
     wet_bulb_globe_temperature: float | None = None
     wet_bulb_temperature: float | None = None
     solar_radiation: int | None = None
@@ -226,17 +223,19 @@ class CurrentConditions:
 @dataclass_json
 @dataclass(frozen=True, eq=True)
 class ForecastDaily:
-    air_temp_high: float
-    air_temp_low: float
+    # Structural fields — always present in every daily entry.
     day_num: int
     day_start_local: int
-    icon: Icon
     month_num: int
-    precip_probability: int
-    sunrise: int
-    sunset: int
-    conditions: Condition
-    # precip_type: PrecipType = PrecipType.NONE
+
+    # Weather-data fields — tolerate missing keys from the API.
+    air_temp_high: float | None = None
+    air_temp_low: float | None = None
+    conditions: Condition | None = None
+    icon: Icon | None = None
+    precip_probability: int | None = None
+    sunrise: int | None = None
+    sunset: int | None = None
     precip_type: PrecipType | None = field(
         default=PrecipType.NONE,
         metadata=config(encoder=PrecipType._encoder, decoder=PrecipType._decoder),
@@ -252,11 +251,12 @@ class ForecastDaily:
 
     @property
     def ha_forecast(self) -> dict:
+        """Property for Home Assistant to use."""
         return {
             "datetime": self.rfc3939_datetime,
             "is_daytime": None,
             "cloud_coverage": None,
-            "condition": self.icon.ha_icon,
+            "condition": self.icon.ha_icon if self.icon else None,
             "humidity": None,
             "native_apparent_temperature": None,
             "native_dew_point": None,
@@ -275,27 +275,30 @@ class ForecastDaily:
 @dataclass_json
 @dataclass(frozen=True, eq=True)
 class ForecastHourly:
+    # Structural fields — always present in every hourly entry.
+    time: int
     local_day: int
     local_hour: int
-    precip: float
-    # precip_type: PrecipType
-    precip_type: PrecipType = field(
-        metadata=config(encoder=PrecipType._encoder, decoder=PrecipType._decoder)
-    )
-    time: int
-    wind_avg: float
-    wind_direction_cardinal: WindDirection
-    wind_direction: float
-    wind_gust: float
 
+    # Weather-data fields — the API may omit any of these on far-out
+    # hourly rows, so every one must tolerate a missing key.
     air_temperature: float | None = None
-    relative_humidity: int | None = None
     conditions: Condition | None = None
-    icon: Icon | None = None
     feels_like: float | None = None
-    uv: float | None = None
-    sea_level_pressure: float | None = None
+    icon: Icon | None = None
+    precip: float | None = None
     precip_probability: int | None = None
+    precip_type: PrecipType = field(
+        default=PrecipType.NONE,
+        metadata=config(encoder=PrecipType._encoder, decoder=PrecipType._decoder),
+    )
+    relative_humidity: int | None = None
+    sea_level_pressure: float | None = None
+    uv: float | None = None
+    wind_avg: float | None = None
+    wind_direction: float | None = None
+    wind_direction_cardinal: WindDirection | None = None
+    wind_gust: float | None = None
 
     @property
     def rfc3939_datetime(self):
@@ -304,9 +307,8 @@ class ForecastHourly:
 
     @property
     def ha_forecast(self) -> dict:
-        """Property for Home Assistant to use"""
+        """Property for Home Assistant to use."""
         return {
-            # UTC Date time in RFC 3339 format.
             "datetime": self.rfc3939_datetime,
             "condition": self.icon.ha_icon if self.icon else None,
             "humidity": self.relative_humidity,
@@ -314,7 +316,9 @@ class ForecastHourly:
             "native_precipitation": self.precip,
             "native_pressure": self.sea_level_pressure,
             "native_temperature": self.air_temperature,
-            "native_wind_gust_speed": int(self.wind_gust),
+            "native_wind_gust_speed": int(self.wind_gust)
+            if self.wind_gust is not None
+            else None,
             "native_wind_speed": self.wind_avg,
             "precipitation_probability": self.precip_probability,
             "uv_index": self.uv,
