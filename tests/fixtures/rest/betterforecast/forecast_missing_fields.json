@@ -27,6 +27,11 @@
         "precip_type": "rain",
         "sunrise": 1703773057,
         "sunset": 1703807070
+      },
+      {
+        "day_num": 29,
+        "day_start_local": 1703833200,
+        "month_num": 12
       }
     ],
     "hourly": [
@@ -90,6 +95,11 @@
         "wind_direction": 35,
         "wind_direction_cardinal": "NE",
         "wind_gust": 2.0
+      },
+      {
+        "local_day": 28,
+        "local_hour": 22,
+        "time": 1703808000
       }
     ]
   },

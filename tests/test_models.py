@@ -451,13 +451,14 @@ def test_hourly_forecast_missing_optional_fields(rest_betterforecast_missing_fie
         pytest.fail(f"Failed to parse forecast with missing optional fields: {e}")
 
     hourly = weather_data.forecast.hourly
-    assert len(hourly) == 4
+    assert len(hourly) == 5
 
     # First entry has all fields present
     assert hourly[0].sea_level_pressure == 1022.1
     assert hourly[0].precip_probability == 5
     assert hourly[0].air_temperature == 4.0
     assert hourly[0].relative_humidity == 27
+    assert hourly[0].wind_gust == 4.0
 
     # Second entry is missing sea_level_pressure and precip_probability
     assert hourly[1].sea_level_pressure is None
@@ -470,11 +471,25 @@ def test_hourly_forecast_missing_optional_fields(rest_betterforecast_missing_fie
     assert hourly[2].precip_probability == 0
 
     # Fourth entry is missing air_temperature, relative_humidity,
-    # sea_level_pressure, and precip_probability (#143, #128)
+    # sea_level_pressure, and precip_probability
     assert hourly[3].air_temperature is None
     assert hourly[3].relative_humidity is None
     assert hourly[3].sea_level_pressure is None
     assert hourly[3].precip_probability is None
+
+    # Fifth entry — bare minimum (only structural fields)
+    assert hourly[4].time == 1703808000
+    assert hourly[4].local_day == 28
+    assert hourly[4].local_hour == 22
+    assert hourly[4].air_temperature is None
+    assert hourly[4].relative_humidity is None
+    assert hourly[4].wind_avg is None
+    assert hourly[4].wind_gust is None
+    assert hourly[4].wind_direction is None
+    assert hourly[4].wind_direction_cardinal is None
+    assert hourly[4].precip is None
+    assert hourly[4].conditions is None
+    assert hourly[4].icon is None
 
     # ha_forecast should work even with None values
     forecasts = [h.ha_forecast for h in hourly]
@@ -482,6 +497,43 @@ def test_hourly_forecast_missing_optional_fields(rest_betterforecast_missing_fie
     assert forecasts[1]["precipitation_probability"] is None
     assert forecasts[3]["native_temperature"] is None
     assert forecasts[3]["humidity"] is None
+    # Minimal entry — all weather values None, no crashes
+    assert forecasts[4]["native_temperature"] is None
+    assert forecasts[4]["native_wind_gust_speed"] is None
+    assert forecasts[4]["native_wind_speed"] is None
+    assert forecasts[4]["condition"] is None
+    assert forecasts[4]["wind_bearing"] is None
+
+
+def test_daily_forecast_missing_optional_fields(rest_betterforecast_missing_fields):
+    """Test that daily forecasts with missing optional fields parse without error."""
+    weather_data = WeatherDataForecastREST.from_dict(rest_betterforecast_missing_fields)
+
+    daily = weather_data.forecast.daily
+    assert len(daily) == 2
+
+    # First entry — fully populated
+    assert daily[0].air_temp_high == 5.0
+    assert daily[0].air_temp_low == -6.0
+    assert daily[0].precip_probability == 0
+
+    # Second entry — bare minimum (only structural fields)
+    assert daily[1].day_num == 29
+    assert daily[1].month_num == 12
+    assert daily[1].air_temp_high is None
+    assert daily[1].air_temp_low is None
+    assert daily[1].conditions is None
+    assert daily[1].icon is None
+    assert daily[1].precip_probability is None
+    assert daily[1].sunrise is None
+    assert daily[1].sunset is None
+
+    # ha_forecast handles None gracefully
+    forecast = daily[1].ha_forecast
+    assert forecast["native_temperature"] is None
+    assert forecast["native_templow"] is None
+    assert forecast["condition"] is None
+    assert forecast["precipitation_probability"] is None
 
 
 def test_convert_weather_data_ha_forecast(rest_betterforecast_1):
