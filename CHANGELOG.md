@@ -1,14 +1,11 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-## [1.5.12] - 2026-10-12
-
-### Bug Fixes
-
-- Reconnect dropped websocket listener and clean up shared socket on close
+## [1.5.15] - 2026-12-16
 
 ### Miscellaneous
 
-- Bump version to 1.5.12
+- Bump dev dependencies to resolve pip-audit CVEs
+- Bump version to 1.5.15 and resolve pip-audit CVEs
 
 
