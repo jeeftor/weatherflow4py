@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from dataclasses_json import dataclass_json
+from dataclasses_json import config, dataclass_json
 
 from weatherflow4py.models.rest.status import Status
 
@@ -46,6 +46,11 @@ class StationItem:
     device_id: int | None = field(default=-1)
 
 
+def _decode_station_items(items: list[dict]) -> list[StationItem]:
+    """Decode station items, dropping the empty ones inactive stations report."""
+    return [StationItem.from_dict(item) for item in items if item]  # type: ignore
+
+
 @dataclass_json
 @dataclass(frozen=True, order=True)
 class StationMeta:
@@ -68,7 +73,6 @@ class Capability:
 @dataclass(frozen=True, order=True)
 class Stations:
     created_epoch: int
-    devices: list[Device]
     is_local_mode: bool
     last_modified_epoch: int
     latitude: float
@@ -76,10 +80,13 @@ class Stations:
     name: str
     public_name: str
     station_id: int
-    station_items: list[StationItem]
+    station_items: list[StationItem] = field(
+        metadata=config(decoder=_decode_station_items)
+    )
     station_meta: StationMeta
     timezone: str
     timezone_offset_minutes: int
+    devices: list[Device] = field(default_factory=list)  # Missing if inactive
     capabilities: list[Capability] | None = None  # Optional field for capabilities
 
     @property

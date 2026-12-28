@@ -149,7 +149,7 @@ class WeatherFlowRestAPI:
         """
         Builds a full data set of stations and forecasts. If get_device_observations is True,
         it also fetches device_id observations for each station_id. Otherwise, device_observations
-        will be set to None for each station_id.
+        will be set to None for each station_id. Stations without outdoor devices are skipped.
 
         Args:
             get_device_observations (bool): Whether to fetch device_id observations for each station_id.
@@ -163,6 +163,11 @@ class WeatherFlowRestAPI:
         ret: dict[int, WeatherFlowDataREST] = {}
         station_response = await self.async_get_stations()
         for station in station_response.stations:
+            if not station.outdoor_devices:
+                REST_LOGGER.debug(
+                    f"Skipping station {station.station_id}: no outdoor devices"
+                )
+                continue
             device_id = station.outdoor_devices[0].device_id
 
             device_observations = None

@@ -643,6 +643,17 @@ def test_rest_stations_endpoint(rest_stations_json, rest_stations_with_errors_js
     assert station_data2.station_outdoor_device_map == {32364: [101382]}
 
 
+def test_rest_stations_without_devices(rest_stations_without_devices_json):
+    """Inactive stations have no "devices" key and a single empty station item."""
+    station_data = StationsResponseREST.from_dict(rest_stations_without_devices_json)
+
+    station = station_data.station_map[99999]
+    assert station.devices == []
+    assert station.station_items == []
+    assert station_data.station_device_map == {99999: []}
+    assert station_data.device_station_map == {}
+
+
 def test_rest_station_endpoint(rest_station_json):
     station_data = StationsResponseREST.from_dict(rest_station_json)
     assert isinstance(station_data, StationsResponseREST)
