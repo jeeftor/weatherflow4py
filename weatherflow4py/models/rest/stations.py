@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from dataclasses_json import config, dataclass_json
+from typing import Any
+
+from dataclasses_json import DataClassJsonMixin, config, dataclass_json
 
 from weatherflow4py.models.rest.status import Status
 
@@ -46,11 +48,6 @@ class StationItem:
     device_id: int | None = field(default=-1)
 
 
-def _decode_station_items(items: list[dict]) -> list[StationItem]:
-    """Decode station items, dropping the empty ones inactive stations report."""
-    return [StationItem.from_dict(item) for item in items if item]  # type: ignore
-
-
 @dataclass_json
 @dataclass(frozen=True, order=True)
 class StationMeta:
@@ -69,10 +66,10 @@ class Capability:
     show_precip_final: bool | None = None
 
 
-@dataclass_json
 @dataclass(frozen=True, order=True)
-class Stations:
+class Stations(DataClassJsonMixin):
     created_epoch: int
+    devices: list[Device]
     is_local_mode: bool
     last_modified_epoch: int
     latitude: float
@@ -80,13 +77,10 @@ class Stations:
     name: str
     public_name: str
     station_id: int
-    station_items: list[StationItem] = field(
-        metadata=config(decoder=_decode_station_items)
-    )
+    station_items: list[StationItem]
     station_meta: StationMeta
     timezone: str
     timezone_offset_minutes: int
-    devices: list[Device] = field(default_factory=list)  # Missing if inactive
     capabilities: list[Capability] | None = None  # Optional field for capabilities
 
     @property
@@ -104,10 +98,26 @@ class Stations:
         return self.station_meta.elevation
 
 
+def _decode_stations(stations: list[dict[str, Any]]) -> list[Stations]:
+    """Normalize placeholder devices and items returned for inactive stations."""
+    return [
+        Stations.from_dict(
+            {
+                **station,
+                "devices": station.get("devices", []),
+                "station_items": [
+                    item for item in station["station_items"] if item != {}
+                ],
+            }
+        )
+        for station in stations
+    ]
+
+
 @dataclass_json
 @dataclass(frozen=True, order=True)
 class StationsResponseREST:
-    stations: list[Stations]
+    stations: list[Stations] = field(metadata=config(decoder=_decode_stations))
     status: Status
 
     @property

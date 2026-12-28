@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from weatherflow4py.models.rest.stations import StationsResponseREST
+from weatherflow4py.models.rest.stations import Stations, StationsResponseREST
 from weatherflow4py.models.rest.status import Status
 from weatherflow4py.models.ws.custom_types import PrecipitationType
 from weatherflow4py.models.rest.device import (
@@ -652,6 +652,30 @@ def test_rest_stations_without_devices(rest_stations_without_devices_json):
     assert station.station_items == []
     assert station_data.station_device_map == {99999: []}
     assert station_data.device_station_map == {}
+
+
+def test_stations_positional_constructor(rest_stations_json: dict) -> None:
+    """Keep the established positional arguments for constructing a station."""
+    station = StationsResponseREST.from_dict(rest_stations_json).stations[0]
+    assert (
+        Stations(
+            station.created_epoch,
+            station.devices,
+            station.is_local_mode,
+            station.last_modified_epoch,
+            station.latitude,
+            station.longitude,
+            station.name,
+            station.public_name,
+            station.station_id,
+            station.station_items,
+            station.station_meta,
+            station.timezone,
+            station.timezone_offset_minutes,
+            station.capabilities,
+        )
+        == station
+    )
 
 
 def test_rest_station_endpoint(rest_station_json):

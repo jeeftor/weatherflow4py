@@ -163,17 +163,16 @@ class WeatherFlowRestAPI:
         ret: dict[int, WeatherFlowDataREST] = {}
         station_response = await self.async_get_stations()
         for station in station_response.stations:
-            if not station.outdoor_devices:
+            if not (outdoor_devices := station.outdoor_devices):
                 REST_LOGGER.debug(
-                    f"Skipping station {station.station_id}: no outdoor devices"
+                    "Skipping station %s: no outdoor devices", station.station_id
                 )
                 continue
-            device_id = station.outdoor_devices[0].device_id
 
             device_observations = None
             if get_device_observations:
                 device_observations = await self.async_get_device_observations(
-                    device_id=device_id
+                    device_id=outdoor_devices[0].device_id
                 )
 
             ret[station.station_id] = WeatherFlowDataREST(
