@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from dataclasses_json import dataclass_json
+from typing import Any
+
+from dataclasses_json import DataClassJsonMixin, config, dataclass_json
 
 from weatherflow4py.models.rest.status import Status
 
@@ -64,9 +66,8 @@ class Capability:
     show_precip_final: bool | None = None
 
 
-@dataclass_json
 @dataclass(frozen=True, order=True)
-class Stations:
+class Stations(DataClassJsonMixin):
     created_epoch: int
     devices: list[Device]
     is_local_mode: bool
@@ -97,10 +98,26 @@ class Stations:
         return self.station_meta.elevation
 
 
+def _decode_stations(stations: list[dict[str, Any]]) -> list[Stations]:
+    """Normalize placeholder devices and items returned for inactive stations."""
+    return [
+        Stations.from_dict(
+            {
+                **station,
+                "devices": station.get("devices", []),
+                "station_items": [
+                    item for item in station["station_items"] if item != {}
+                ],
+            }
+        )
+        for station in stations
+    ]
+
+
 @dataclass_json
 @dataclass(frozen=True, order=True)
 class StationsResponseREST:
-    stations: list[Stations]
+    stations: list[Stations] = field(metadata=config(decoder=_decode_stations))
     status: Status
 
     @property

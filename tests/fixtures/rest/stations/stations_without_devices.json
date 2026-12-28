@@ -1,0 +1,27 @@
+{
+  "stations": [
+    {
+      "created_epoch": 1658343273,
+      "is_local_mode": false,
+      "last_modified_epoch": 1658344464,
+      "latitude": 43.94962,
+      "location_id": 99999,
+      "longitude": -102.86831,
+      "name": "Empty Station",
+      "public_name": "Empty Station",
+      "station_id": 99999,
+      "station_items": [{}],
+      "station_meta": {
+        "elevation": 2063.150146484375,
+        "share_with_wf": true,
+        "share_with_wu": false
+      },
+      "timezone": "America/Denver",
+      "timezone_offset_minutes": -420
+    }
+  ],
+  "status": {
+    "status_code": 0,
+    "status_message": "SUCCESS"
+  }
+}

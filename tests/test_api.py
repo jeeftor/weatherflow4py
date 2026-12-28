@@ -120,6 +120,40 @@ async def test_api_calls(
 
 
 @pytest.mark.asyncio
+async def test_get_all_data_skips_stations_without_devices(
+    rest_betterforecast_1,
+    rest_stations_json,
+    rest_stations_without_devices_json,
+    rest_station_observation2,
+):
+    """An inactive station must not prevent the other stations from loading."""
+    session = FakeSession()
+    session.add(
+        "https://swd.weatherflow.com/swd/rest/stations?token=mock_token",
+        {
+            **rest_stations_json,
+            "stations": [
+                *rest_stations_without_devices_json["stations"],
+                *rest_stations_json["stations"],
+            ],
+        },
+    )
+    session.add(
+        "https://swd.weatherflow.com/swd/rest/better_forecast?station_id=24432&token=mock_token",
+        rest_betterforecast_1,
+    )
+    session.add(
+        "https://swd.weatherflow.com/swd/rest/observations/station/24432?token=mock_token",
+        rest_station_observation2,
+    )
+
+    async with WeatherFlowRestAPI("mock_token", session=session) as api:
+        data = await api.get_all_data()
+
+    assert list(data) == [24432]
+
+
+@pytest.mark.asyncio
 async def test_api_calls_unauthorized(unauthorized_json):
     session = FakeSession()
     session.add(

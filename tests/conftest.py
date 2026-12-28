@@ -170,6 +170,11 @@ def rest_stations_with_errors_json():
 
 
 @pytest.fixture
+def rest_stations_without_devices_json():
+    return load_fixture("fixtures/rest/stations/stations_without_devices.json")
+
+
+@pytest.fixture
 async def weather_api():
     api = WeatherFlowRestAPI("your_api_token")
     async with api as api_instance:
