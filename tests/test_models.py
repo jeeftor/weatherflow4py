@@ -686,3 +686,13 @@ def test_rest_station_endpoint(rest_station_json):
 def test_internal_error(rest_internal_error_json):
     status = Status.from_dict(rest_internal_error_json["status"])
     assert isinstance(status, Status)
+
+
+def test_current_conditions_precip_accum_keeps_decimals(rest_betterforecast_4):
+    """Rain totals are decimal amounts and must not be truncated to whole units."""
+    rest_betterforecast_4["current_conditions"]["precip_accum_local_day"] = 3.48
+
+    weather_data = WeatherDataForecastREST.from_dict(rest_betterforecast_4)
+
+    assert weather_data.current_conditions.precip_accum_local_day == 3.48
+    assert weather_data.current_conditions.precip_accum_local_yesterday == 26.16
