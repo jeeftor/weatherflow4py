@@ -212,8 +212,8 @@ class CurrentConditions:
     lightning_strike_last_distance: int = 0
     lightning_strike_last_distance_msg: str = ""
     lightning_strike_last_epoch: int | None = None
-    precip_accum_local_day: int | None = None
-    precip_accum_local_yesterday: int | None = None
+    precip_accum_local_day: float | None = None
+    precip_accum_local_yesterday: float | None = None
     precip_minutes_local_day: int | None = None
     precip_minutes_local_yesterday: int | None = None
     air_density: float | None = None
