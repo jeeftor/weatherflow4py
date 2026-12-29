@@ -9,6 +9,7 @@ import time
 
 class Condition(Enum):
     CLEAR = "Clear"
+    SUNNY = "Sunny"
     RAIN_LIKELY = "Rain Likely"
     RAIN_POSSIBLE = "Rain Possible"
     SNOW = "Snow"
@@ -29,6 +30,11 @@ class Condition(Enum):
     VERY_HEAVY_RAIN = "Very Heavy Rain"
     EXTREME_RAIN = "Extreme Rain"
     UNKNOWN = ""
+
+    @classmethod
+    def _missing_(cls, value: object) -> "Condition":
+        """Map a conditions string the enum does not list to UNKNOWN."""
+        return cls.UNKNOWN
 
 
 class Icon(Enum):
