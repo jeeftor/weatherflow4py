@@ -10,6 +10,7 @@ from weatherflow4py.models.rest.device import (
     PrecipitationAnalysisType,
 )
 from weatherflow4py.models.rest.forecast import (
+    Condition,
     CurrentConditions,
     Forecast,
     ForecastUnits,
@@ -686,3 +687,20 @@ def test_rest_station_endpoint(rest_station_json):
 def test_internal_error(rest_internal_error_json):
     status = Status.from_dict(rest_internal_error_json["status"])
     assert isinstance(status, Status)
+
+
+@pytest.mark.parametrize("conditions", ["Sunny", "Some Future Condition"])
+def test_current_conditions_accepts_unlisted_conditions(
+    rest_betterforecast_1, conditions: str
+) -> None:
+    """A conditions string missing from the enum must not fail the whole forecast."""
+    rest_betterforecast_1["current_conditions"]["conditions"] = conditions
+    rest_betterforecast_1["forecast"]["daily"][0]["conditions"] = conditions
+    rest_betterforecast_1["forecast"]["hourly"][0]["conditions"] = conditions
+
+    weather_data = WeatherDataForecastREST.from_dict(rest_betterforecast_1)
+
+    expected = Condition.SUNNY if conditions == "Sunny" else Condition.UNKNOWN
+    assert weather_data.current_conditions.conditions is expected
+    assert weather_data.forecast.daily[0].conditions is expected
+    assert weather_data.forecast.hourly[0].conditions is expected
