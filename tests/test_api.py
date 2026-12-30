@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import Any, Self
 
 import pytest
@@ -172,3 +173,19 @@ async def test_api_calls_unauthorized(unauthorized_json):
 async def test_bad_token():
     with pytest.raises(TokenError):
         WeatherFlowRestAPI(None)  # type: ignore
+
+
+@pytest.mark.asyncio
+async def test_token_is_not_logged(caplog):
+    session = FakeSession()
+    session.add(
+        "https://swd.weatherflow.com/swd/rest/better_forecast?station_id=24432&token=mock_token",
+        {},
+    )
+
+    with caplog.at_level(logging.DEBUG):
+        api = WeatherFlowRestAPI("mock_token", session=session)
+        await api._make_request("better_forecast", params={"station_id": 24432})
+
+    assert "better_forecast?station_id=24432" in caplog.text
+    assert "mock_token" not in caplog.text

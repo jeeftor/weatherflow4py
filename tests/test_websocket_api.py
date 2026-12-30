@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock, patch, PropertyMock
 
@@ -131,6 +132,14 @@ def test_init_defaults():
     assert api.is_listening is False
     assert api.listen_task is None
     assert api.callbacks == {}
+
+
+def test_token_is_not_logged(caplog):
+    with caplog.at_level(logging.DEBUG):
+        WeatherFlowWebsocketAPI("token123")
+
+    assert "initialized" in caplog.text
+    assert "token123" not in caplog.text
 
 
 def test_init_with_device_ids():
