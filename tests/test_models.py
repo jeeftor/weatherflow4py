@@ -12,6 +12,7 @@ from weatherflow4py.models.rest.device import (
 from weatherflow4py.models.rest.forecast import (
     CurrentConditions,
     Forecast,
+    ForecastHourly,
     ForecastUnits,
     Icon,
     WeatherDataForecastREST,
@@ -651,3 +652,13 @@ def test_rest_station_endpoint(rest_station_json):
 def test_internal_error(rest_internal_error_json):
     status = Status.from_dict(rest_internal_error_json["status"])
     assert isinstance(status, Status)
+
+
+def test_hourly_ha_forecast_keeps_wind_gust_decimals():
+    """The gust must not be cut below the average wind speed."""
+    hourly = ForecastHourly(
+        time=1703808000, local_day=28, local_hour=22, wind_avg=5.6, wind_gust=5.9
+    )
+
+    assert hourly.ha_forecast["native_wind_speed"] == 5.6
+    assert hourly.ha_forecast["native_wind_gust_speed"] == 5.9
