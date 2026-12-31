@@ -20,6 +20,13 @@ from weatherflow4py.models.ws.obs import ObservationType
 from weatherflow4py.models.rest.observation import ObservationStationREST, WetBulbFlag
 
 
+def test_current_conditions_default_time_is_read_on_creation(monkeypatch):
+    monkeypatch.setattr("weatherflow4py.models.rest.forecast.time.time", lambda: 1234.5)
+
+    assert CurrentConditions.from_dict({"air_temperature": 20.0}).time == 1234
+    assert CurrentConditions.from_dict({"time": 99}).time == 99
+
+
 def test_convert_json_to_observation(rest_station_observation1):
     try:
         obs_data = ObservationStationREST.from_dict(rest_station_observation1)

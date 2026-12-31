@@ -185,7 +185,7 @@ class VisibilityUnit(Enum):
 @dataclass(frozen=True, eq=True)
 class CurrentConditions:
     # All measurement fields are optional — the API may omit any of them.
-    time: int = int(time.time())
+    time: int = field(default_factory=lambda: int(time.time()))
     air_temperature: float | None = None
     conditions: Condition | None = None
     feels_like: float | None = None
