@@ -316,9 +316,7 @@ class ForecastHourly:
             "native_precipitation": self.precip,
             "native_pressure": self.sea_level_pressure,
             "native_temperature": self.air_temperature,
-            "native_wind_gust_speed": int(self.wind_gust)
-            if self.wind_gust is not None
-            else None,
+            "native_wind_gust_speed": self.wind_gust,
             "native_wind_speed": self.wind_avg,
             "precipitation_probability": self.precip_probability,
             "uv_index": self.uv,
