@@ -62,7 +62,7 @@ class WeatherFlowWebsocketAPI:
         self._ssl_context: SSLContext | None = None
         self._subscriptions: dict[tuple[str, str], WebsocketRequest] = {}
 
-        WS_LOGGER.debug("WebsocketAPI initialized with URI: " + self.uri)
+        WS_LOGGER.debug("WebsocketAPI initialized")
 
     def register_callback(
         self, message_type: EventType, callback: Callable[[str], None]

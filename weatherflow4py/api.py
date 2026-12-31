@@ -22,7 +22,7 @@ class WeatherFlowRestAPI:
         if not api_token:
             raise TokenError
 
-        REST_LOGGER.debug(f"Initializing the WeatherFlow API with token {api_token}")
+        REST_LOGGER.debug("Initializing the WeatherFlow API")
         self.api_token = api_token
         self._session = session
         self._owned_session = None
@@ -49,9 +49,9 @@ class WeatherFlowRestAPI:
     ):
         url = URL(f"{self.BASE_URL}/{endpoint}")
         full_params = {"token": self.api_token, **(params or {})}
-        full_url = url.with_query(full_params)
 
-        REST_LOGGER.debug(f"Making request to {full_url}")
+        # Log the URL without the token, since debug logs are often shared.
+        REST_LOGGER.debug(f"Making request to {url.with_query(params)}")
 
         async with self.session.get(url, params=full_params) as response:
             response.raise_for_status()
